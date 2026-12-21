@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+  <body>
+    <h2>Summer Squad Invites</h2>
+
+    <label>Sheet name</label><br>
+    <input id="sheetName" value="small-test"><br><br>
+
+    <label>Calendar ID</label><br>
+    <input id="calendarId" value="primary"><br><br>
+
+    <label>1st Staff Attendee</label><br>
+    <input id="alwaysEmail1" placeholder="first_person@rutgers.edu"><br><br>
+
+    <label>2nd Staff Attendee</label><br>
+    <input id="alwaysEmail2" placeholder="second_person@rutgers.edu"><br><br>
+
+    <label>3rd Staff Attendee</label><br>
+    <input id="alwaysEmaile" placeholder="third_person@rutgers.edu"><br><br>
+
+    <label>Event year</label><br>
+    <input id="eventYear" value="2026"><br><br>
+
+    <label>Start row</label><br>
+    <input id="startRow" value="2"><br><br>
+
+    <label>Send updates</label><br>
+    <select id="sendUpdates">
+      <option value="none">None, create invite silently with no notifications</option>
+      <option value="all">All, create invite with notifications</option>
+    </select><br><br>
+
+    <label>
+      <input id="dryRun" type="checkbox" checked>
+      Dry run only
+    </label><br><br>
+
+    <button onclick="saveSettings()">Save Settings</button>
+    <button onclick="runInvites()">Run Invite Automator</button>
+
+    <pre id="output"></pre>
+
+    <script>
+      function getSettingsFromForm() {
+        return {
+          sheetName: document.getElementById("sheetName").value,
+          calendarId: document.getElementById("calendarId").value,
+          alwaysEmail1: document.getElementById("alwaysEmail1").value,
+          alwaysEmail2: document.getElementById("alwaysEmail2").value,
+          eventYear: Number(document.getElementById("eventYear").value),
+          startRow: Number(document.getElementById("startRow").value),
+          sendUpdates: document.getElementById("sendUpdates").value,
+          dryRun: document.getElementById("dryRun").checked
+        };
+      }
+
+      function saveSettings() {
+        document.getElementById("output").textContent = "Saving settings...";
+
+        google.script.run
+          .withSuccessHandler(function(message) {
+            document.getElementById("output").textContent = message;
+          })
+          .withFailureHandler(function(error) {
+            document.getElementById("output").textContent = error.message;
+          })
+          .saveSettings(getSettingsFromForm());
+      }
+
+      function runInvites() {
+        document.getElementById("output").textContent = "Running...";
+
+        google.script.run
+          .withSuccessHandler(function(message) {
+            document.getElementById("output").textContent = message;
+          })
+          .withFailureHandler(function(error) {
+            document.getElementById("output").textContent = error.message;
+          })
+          .runInviteAutomator(getSettingsFromForm());
+      }
+    </script>
+  </body>
+</html>

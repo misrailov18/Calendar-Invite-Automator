@@ -48,7 +48,7 @@ If you have any trouble connecting, please message me in our private <b>#squad-{
 # KEEP THIS TRUE UNTIL YOU HAVE VERIFIED EVERYTHING.
 # True  = print what would happen, but do not create invites.
 # False = actually create calendar invites.
-DRY_RUN = False
+DRY_RUN = True
 
 # "all" sends invitation emails.
 # "none" creates the event silently.
@@ -60,6 +60,10 @@ SCOPES = [
     "https://www.googleapis.com/auth/calendar.events",
 ]
 
+ALWAYS_ATTENDEE_EMAILS = [ # DC and CC
+    "first_person@example.com",
+    "second_person@example.com",
+]
 
 # ---------------------------------------------------------
 # GOOGLE AUTHENTICATION
@@ -97,7 +101,7 @@ def get_google_services():
 
             creds = flow.run_local_server(
                 host="localhost",
-                port=8080,
+                port=8000,
                 open_browser=False,
                 timeout_seconds=150
             )
@@ -344,6 +348,27 @@ def add_timezone_offset(datetime_text: str, time_zone: str) -> str:
     aware_dt = naive_dt.replace(tzinfo=ZoneInfo(time_zone))
 
     return aware_dt.isoformat()
+
+def combine_attendees(roster_emails: List[str]) -> List[str]:
+    """
+    Combines squad roster emails with fixed attendees.
+    Removes duplicates while preserving order.
+    """
+
+    combined = roster_emails + ALWAYS_ATTENDEE_EMAILS
+
+    unique_emails = []
+    seen = set()
+
+    for email in combined:
+        clean_email = email.strip()
+        email_key = clean_email.lower()
+
+        if email_key not in seen:
+            unique_emails.append(clean_email)
+            seen.add(email_key)
+
+    return unique_emails
 # ---------------------------------------------------------
 # GOOGLE SHEETS FUNCTIONS
 # ---------------------------------------------------------
@@ -566,7 +591,8 @@ def create_calendar_events_for_squad(
     If the schedule has two dates, this creates two events.
     """
 
-    emails = squad_data["emails"]
+    roster_emails = squad_data["emails"]
+    emails = combine_attendees(roster_emails)
     schedule = squad_data["schedule"]
     zoom_link = get_zoom_link(schedule["math_placement"])
 
